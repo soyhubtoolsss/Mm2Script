@@ -1,0 +1,194 @@
+-- CREATE GUI
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local Button1 = Instance.new("TextButton")
+local Button2 = Instance.new("TextButton")
+local ToggleBtn = Instance.new("ImageButton")
+local ParticleHolder = Instance.new("Frame")
+
+-- PARENT
+ScreenGui.Parent = game.CoreGui
+Frame.Parent = ScreenGui
+Title.Parent = Frame
+Button1.Parent = Frame
+Button2.Parent = Frame
+ToggleBtn.Parent = ScreenGui
+ParticleHolder.Parent = Frame
+
+-- ALWAYS ON TOP FIX
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.DisplayOrder = 999999
+
+-- FRAME DESIGN
+Frame.Size = UDim2.new(0,280,0,190)
+Frame.Position = UDim2.new(0.5,-140,0.5,-95)
+Frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+Frame.BorderSizePixel = 0
+Frame.Visible = false
+Frame.ZIndex = 10
+
+local corner = Instance.new("UICorner", Frame)
+corner.CornerRadius = UDim.new(0,15)
+
+local stroke = Instance.new("UIStroke", Frame)
+stroke.Color = Color3.fromRGB(0,170,255)
+stroke.Thickness = 2
+
+-- PARTICLE HOLDER
+ParticleHolder.Size = UDim2.new(1,0,1,0)
+ParticleHolder.BackgroundTransparency = 1
+ParticleHolder.ClipsDescendants = true
+ParticleHolder.ZIndex = 9
+
+local function spawnParticle()
+    local p = Instance.new("Frame")
+    p.Size = UDim2.new(0,6,0,6)
+    p.Position = UDim2.new(math.random(),0,math.random(),0)
+    p.BackgroundColor3 = Color3.fromRGB(0,170,255)
+    p.BorderSizePixel = 0
+    p.BackgroundTransparency = 0.3
+    p.ZIndex = 9
+    local c = Instance.new("UICorner",p)
+    c.CornerRadius = UDim.new(1,0)
+    p.Parent = ParticleHolder
+    p:TweenPosition(UDim2.new(math.random(),0,math.random(),0),"Out","Sine",math.random(2,5),true,function()
+        p:Destroy()
+    end)
+end
+
+-- TITLE
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "MM2 SCRIPT"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.BackgroundTransparency = 1
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.ZIndex = 11
+
+-- BUTTON STYLE
+local function styleButton(btn,color)
+    btn.Size = UDim2.new(0.85,0,0,45)
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.ZIndex = 11
+    local c = Instance.new("UICorner",btn)
+    c.CornerRadius = UDim.new(0,12)
+end
+
+-- BUTTONS
+Button1.Position = UDim2.new(0.075,0,0.35,0)
+Button1.Text = "MURDER MYSTERY 2"
+styleButton(Button1, Color3.fromRGB(170,0,0))
+
+Button2.Position = UDim2.new(0.075,0,0.65,0)
+Button2.Text = "FREEZE TRADE"
+styleButton(Button2, Color3.fromRGB(0,170,255))
+
+-- BUTTON FUNCTIONS
+Button1.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/renardofficiel/game/refs/heads/main/MurderMystery2/main.lua",true))()
+end)
+
+-- ✅ UPDATED FREEZE TRADE
+Button2.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/soyhubtoolsss/2ndfreeze/refs/heads/main/Freeze", true))()
+end)
+
+-- TOGGLE ICON
+ToggleBtn.Size = UDim2.new(0,60,0,60)
+ToggleBtn.Position = UDim2.new(0,20,0.5,-30)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(30,30,30)
+ToggleBtn.BorderSizePixel = 0
+ToggleBtn.ZIndex = 20
+
+local iconCorner = Instance.new("UICorner",ToggleBtn)
+iconCorner.CornerRadius = UDim.new(1,0)
+
+local shadow = Instance.new("ImageLabel")
+shadow.Size = UDim2.new(1.2,0,1.2,0)
+shadow.Position = UDim2.new(-0.1,0,-0.1,0)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://3570695787"
+shadow.ImageColor3 = Color3.fromRGB(0,170,255)
+shadow.ImageTransparency = 0.6
+shadow.Parent = ToggleBtn
+shadow.ZIndex = 19
+
+ToggleBtn.Image = "rbxassetid://6031094695"
+
+local glow = Instance.new("UIStroke")
+glow.Thickness = 2
+glow.Color = Color3.fromRGB(0,170,255)
+glow.Transparency = 0.5
+glow.Parent = ToggleBtn
+
+-- DRAGGING
+local UIS = game:GetService("UserInputService")
+local dragging = false
+local dragStart
+local startPos
+
+Title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- TOGGLE FUNCTION
+local particleLoop
+ToggleBtn.MouseButton1Click:Connect(function()
+    if not Frame.Visible then
+        Frame.Visible = true
+        Frame.Position = UDim2.new(0.5,-140,0.4,-95)
+        Frame:TweenPosition(UDim2.new(0.5,-140,0.5,-95),"Out","Sine",0.3,true)
+
+        for i=1,10 do spawnParticle() end
+
+        particleLoop = game:GetService("RunService").RenderStepped:Connect(function()
+            if math.random() < 0.05 then spawnParticle() end
+        end)
+    else
+        Frame:TweenPosition(UDim2.new(0.5,-140,0.4,-95),"Out","Sine",0.25,true,function()
+            Frame.Visible = false
+        end)
+        if particleLoop then particleLoop:Disconnect() particleLoop = nil end
+    end
+
+    -- bounce
+    ToggleBtn:TweenSize(UDim2.new(0,55,0,55),"Out","Quad",0.08,true,function()
+        ToggleBtn:TweenSize(UDim2.new(0,60,0,60),"Out","Quad",0.08,true)
+    end)
+end)
+
+-- HOVER EFFECT
+ToggleBtn.MouseEnter:Connect(function()
+    glow.Transparency = 0.2
+    ToggleBtn:TweenSize(UDim2.new(0,65,0,65),"Out","Quad",0.15,true)
+end)
+
+ToggleBtn.MouseLeave:Connect(function()
+    glow.Transparency = 0.5
+    ToggleBtn:TweenSize(UDim2.new(0,60,0,60),"Out","Quad",0.15,true)
+end)
